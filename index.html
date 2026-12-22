@@ -74,6 +74,7 @@
   dialog div{display:flex;justify-content:space-between;margin-top:18px}
   dialog button{font:700 18px Lekton,monospace;color:#ffe296;background:none;border:0;padding:8px 4px;cursor:pointer}
   dialog button[value=delete]{color:#ff8a80}
+  body.locked .drum{touch-action:pan-y;cursor:default}
   [hidden]{display:none!important}
   @media (prefers-reduced-motion:reduce){.bulb,.pos span{animation:none!important}}
 </style>
@@ -104,6 +105,16 @@
       <button value="save">Salva</button>
       <button value="delete" type="button" id="del">Elimina</button>
       <button value="cancel" type="button" id="cancel">Annulla</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="lock" aria-label="Password">
+  <form id="lockForm">
+    <input id="password" type="password" autocomplete="off" enterkeyhint="done" placeholder="Password" aria-label="Password">
+    <div>
+      <button type="submit">OK</button>
+      <button type="button" id="lockCancel">Annulla</button>
     </div>
   </form>
 </dialog>
@@ -190,6 +201,33 @@ function chime() {
   });
 }
 
+/* ---------- password: asked once per phone, by tapping the picture ---------- */
+const PASSWORD_HASH = '7afa40b28fa60dfe062521ca2386f5f7ba26784b5402107cfd973e84343f8a0c';
+const UNLOCK_KEY = 'classifica-unlocked';
+let unlocked = false;
+try { unlocked = localStorage.getItem(UNLOCK_KEY) === PASSWORD_HASH; } catch {}
+document.body.classList.toggle('locked', !unlocked);
+
+const lock = document.getElementById('lock'), password = document.getElementById('password');
+document.querySelector('.visual').addEventListener('click', () => {
+  if (unlocked) return;
+  password.value = '';
+  password.placeholder = 'Password';
+  lock.showModal();
+});
+document.getElementById('lockCancel').addEventListener('click', () => lock.close());
+document.getElementById('lockForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const bytes = new TextEncoder().encode(password.value.trim().toUpperCase());
+  const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))]
+    .map(b => b.toString(16).padStart(2, '0')).join('');
+  if (hash !== PASSWORD_HASH) { password.value = ''; password.placeholder = 'Password errata'; return; }
+  unlocked = true;
+  try { localStorage.setItem(UNLOCK_KEY, hash); } catch {}
+  document.body.classList.remove('locked');
+  lock.close();
+});
+
 /* ---------- odometer drum ---------- */
 const H = 28, mod = n => ((n % 10) + 10) % 10;
 function createDrum(label, onPick) {
@@ -230,6 +268,7 @@ function createDrum(label, onPick) {
   function pick(d) { value = d; el.setAttribute('aria-valuenow', d); onPick(d); }
 
   el.addEventListener('pointerdown', e => {
+    if (!unlocked) return;
     e.preventDefault();
     el.setPointerCapture(e.pointerId);
     cancelAnimationFrame(frame);
@@ -255,7 +294,7 @@ function createDrum(label, onPick) {
   el.addEventListener('pointercancel', end);
   el.addEventListener('keydown', e => {
     const step = e.key === 'ArrowUp' ? 1 : e.key === 'ArrowDown' ? -1 : 0;
-    if (!step) return;
+    if (!step || !unlocked) return;
     e.preventDefault();
     const d = mod(value + step);
     roll(Math.round(pos) + step, 200);
@@ -280,7 +319,7 @@ function createRow(id) {
   const cancel = () => clearTimeout(timer);
   li.addEventListener('pointerdown', e => {
     cancel();
-    if (odo.contains(e.target)) return;
+    if (!unlocked || odo.contains(e.target)) return;
     start = e;
     timer = setTimeout(() => openEdit(id), 600);
   });
