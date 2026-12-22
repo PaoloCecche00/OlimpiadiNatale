@@ -12,7 +12,7 @@
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   html{background:#1c0309;-webkit-text-size-adjust:100%;overscroll-behavior:none}
   body{touch-action:manipulation;overscroll-behavior:none}
-  body{font-family:'Henny Penny',monospace;color:#fff6e0;min-height:100vh;min-height:100dvh;
+  body{font-family:Lekton,monospace;color:#fff6e0;min-height:100vh;min-height:100dvh;
        -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 
   /* Christmas party background */
@@ -40,13 +40,13 @@
      background:rgba(20,6,8,.68);border:1px solid rgba(255,226,150,.35);position:relative}
   li.moving{z-index:2;border-color:#ffe296;box-shadow:0 0 22px rgba(255,210,100,.6)}
   .pos{flex:none;width:calc(var(--row) - 8px);height:calc(var(--row) - 8px);border-radius:50%;display:flex;justify-content:center;align-items:center;
-       background:#0b0b0d;border:2px solid #b9bec6;font:700 13px Orbitron,monospace;color:#ff5a36;overflow:hidden}
+       background:#0b0b0d;border:2px solid #b9bec6;font:400 16px 'Henny Penny',serif;color:#ff5a36;overflow:hidden}
   .pos span{display:block}
   .pos span.up{animation:fromBelow .5s ease-out}
   .pos span.down{animation:fromAbove .5s ease-out}
   @keyframes fromBelow{from{transform:translateY(160%)}}
   @keyframes fromAbove{from{transform:translateY(-160%)}}
-  .name{flex:1;min-width:0;font-size:18px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .name{flex:1;min-width:0;font-family:'Henny Penny',serif;font-size:19px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
   /* odometer */
   .odo{flex:none;display:flex;gap:2px}
